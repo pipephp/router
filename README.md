@@ -73,7 +73,7 @@ The router only matches strings. It never touches the filesystem and never calls
 - **Query string and fragment** (`?…`, `#…`) are ignored.
 - **Trailing slash:** a single trailing slash is ignored, in both the URI and the pattern, so `/about/` matches `/about`. Repeated slashes (`/about//`, `/a//b`) never match.
 - **Case:** paths are compared case-sensitively.
-- **Decoding:** the URI is split on `/` first, then each segment is percent-decoded exactly once with `rawurldecode`. An encoded slash (`%2F`) therefore stays inside its segment and can't change segment boundaries. Captured values are returned decoded (`/users/a%2Fb` gives `id = "a/b"`). Static segments are compared in decoded form, so `/caf%C3%A9` matches the pattern `/café`. Invalid escapes such as `%zz` are kept as they are. `+` is not a space.
+- **Decoding:** the URI is split on `/` first, then each segment is percent-decoded exactly once with `rawurldecode`. A URI is not found when a decoded segment is `.` or `..`, or contains `/` (from `%2F`), `\` or a control character such as NUL, so segment boundaries can never change and no captured value can carry a path separator. Captured values are returned decoded (`/users/J%C3%B3zef` gives `id = "Józef"`). Static segments are compared in decoded form, so `/caf%C3%A9` matches the pattern `/café`. Invalid escapes such as `%zz` are kept as they are. `+` is not a space.
 - **Methods:** `HEAD` falls back to `GET` routes unless a `HEAD` route is registered. `any()` routes match every method.
 
 ## Precedence

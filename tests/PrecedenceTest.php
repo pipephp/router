@@ -80,8 +80,24 @@ describe("encoding", function () {
     it("never lets an encoded slash change segment boundaries", function () {
         $r = (new Router())->match("GET", "/users/{id}", "u")->match("GET", "/users/{id}/edit", "edit");
 
-        expect($r->resolve("GET", "/users/a%2Fedit")->args)->toBe(["id" => "a/edit"]);
-        expect($r->resolve("GET", "/users/a%2Fedit")->handler)->toBe("u");
+        expect($r->resolve("GET", "/users/a%2Fedit")->resolution)->toBe(Router::NOT_FOUND);
+        expect($r->resolve("GET", "/users/a%2Fedit")->handler)->toBeNull();
+    });
+
+    it("refuses dot segments, separators and control characters", function (string $uri) {
+        $r = (new Router())->match("GET", "/{a}", "one")->match("GET", "/{a}/{b}", "two")->match("GET", "/{...rest}", "all");
+
+        expect($r->resolve("GET", $uri)->resolution)->toBe(Router::NOT_FOUND);
+    })->with([
+        "/..", "/.", "/a/../b", "/%2e%2e/x", "/.%2E", "/a%2Fb", "/a%5Cb", "/a\\b", "/a%00b", "/a%0Ab", "/a%7F",
+    ]);
+
+    it("still allows dots inside segments", function () {
+        $r = (new Router())->match("GET", "/{file}", "f");
+
+        expect($r->resolve("GET", "/a..b")->args)->toBe(["file" => "a..b"]);
+        expect($r->resolve("GET", "/...")->args)->toBe(["file" => "..."]);
+        expect($r->resolve("GET", "/%252e%252e")->args)->toBe(["file" => "%2e%2e"]);
     });
 
     it("matches decoded static segments", function () {

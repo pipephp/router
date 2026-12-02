@@ -75,7 +75,15 @@ class Router
     {
         $segments = array_map('rawurldecode', self::split(self::path($uri)));
 
-        foreach ($this->candidates(strtoupper($method)) as [$pattern, $route]) {
+        // Nothing routes "." / ".." segments or values with a slash, backslash or control character.
+        foreach ($segments as $segment) {
+            if ($segment === '.' || $segment === '..' || preg_match('~[/\\\\\x00-\x1F\x7F]~', $segment)) {
+                $segments = null;
+                break;
+            }
+        }
+
+        foreach ($segments === null ? [] : $this->candidates(strtoupper($method)) as [$pattern, $route]) {
             $args = self::matchSegments($route['segments'], $segments);
             if ($args !== null) {
                 return (object) [
