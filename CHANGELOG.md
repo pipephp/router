@@ -2,7 +2,7 @@
 
 All notable changes to `pipe/router`.
 
-## Unreleased
+## v0.2.1 — 2026-12-02
 
 ### Fixed
 - `resolve()` finds nothing when a decoded segment is `.` or `..`, or contains `/` (`%2F`), `\` or a control character (NUL included). Before, `%2F` reached handlers inside parameter values.
