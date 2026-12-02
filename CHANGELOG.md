@@ -2,7 +2,7 @@
 
 All notable changes to `pipe/router`.
 
-## Unreleased (planned 0.2.0)
+## v0.2.0 — 2026-12-02
 
 ### Breaking
 - `routes()` now returns `method => [pattern => handler]` instead of internal regex data.
